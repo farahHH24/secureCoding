@@ -1,4 +1,4 @@
-
+package app;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
@@ -6,6 +6,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.security.MessageDigest;
+import java.util.Scanner;
 
 public class SecurityUtils {
     private static int minLength = 8;
@@ -13,7 +14,7 @@ public class SecurityUtils {
     private static boolean requireLower   = true;
     private static boolean requireDigit   = true;
     private static boolean requireSpecial = true;
-    private static final String POLICY_FILE = "security.txt";
+    private static final String POLICY_FILE = "app/security.txt";
     static {
         loadPolicyFromFile();
     }
@@ -83,6 +84,7 @@ public class SecurityUtils {
                 }
             }
         } catch (IOException | NumberFormatException e) {
+            System.err.println("Warning: Could not load security policy from file. Using default settings.");
             
         }
     }
@@ -162,7 +164,87 @@ public class SecurityUtils {
 
     return sb.toString();
 }
+public static boolean isValidDriverLicense(String license, int min, int max) {
+    if (isEmpty(license)) return false;
+    int length = license.trim().length();
+    return length >= min && length <= max;
+}
 
+public static boolean isEmpty(String input) {
+    return input == null || input.trim().isEmpty();
+}
+
+public static boolean isValidLength(String input, int min, int max) {
+    if (input == null) return false;
+    int length = input.trim().length();
+    return length >= min && length <= max;
+}
+
+public static boolean isNumeric(String input) {
+    return input != null && input.matches("\\d+");
+}
+public static String validateUserData(Scanner scanner, String role) {
+    // 1. Username Validation (with retry)
+    String username;
+    while (true) {
+        System.out.print("Enter username: ");
+        username = scanner.nextLine().trim();
+        if (SecurityUtils.isEmpty(username)) {
+            System.out.println("Error: Username cannot be empty.");
+        } else if (FileUtils.userExists(username)) {
+            System.out.println("Error: User already exists.");
+        } else {
+            break; // Success
+        }
+    }
+
+    // 2. Full Name Validation (with retry)
+    String name;
+    while (true) {
+        System.out.print("Full name: ");
+        name = scanner.nextLine().trim();
+        if (!SecurityUtils.isEmpty(name)) break;
+        System.out.println("Error: Name cannot be empty.");
+    }
+
+    // 3. Driver License (with retry)
+    String driverLicense;
+    while (true) {
+        System.out.print("Driver License: ");
+        driverLicense = scanner.nextLine().trim();
+        if (SecurityUtils.isValidDriverLicense(driverLicense, 5, 15)) break;
+        System.out.println("Invalid format (5-15 characters).");
+    }
+
+    // 4. Contact Number (with retry)
+    String contact;
+    while (true) {
+        System.out.print("Contact Number: ");
+        contact = scanner.nextLine().trim();
+        if (SecurityUtils.isNumeric(contact) && SecurityUtils.isValidLength(contact, 10, 10)) break;
+        System.out.println("Error: Must be exactly 10 digits.");
+    }
+
+    // 5. Password (Already had retry logic)
+    System.out.println(SecurityUtils.passwordPolicyDescription());
+    String password;
+    while (true) {
+        System.out.print("Choose a password: ");
+        password = scanner.nextLine();
+        if (SecurityUtils.isPasswordStrong(password)) break;
+        System.out.println("Weak password.\n" + SecurityUtils.passwordPolicyDescription());
+    }
+
+    String hashedPassword = SecurityUtils.hashPassword(password);
+    String data = username + "," + name + "," + role + "," + driverLicense + "," + contact + "," + hashedPassword;
+    
+    // Using literals first to avoid NullPointerExceptions (PMD Best Practice)
+    if ("AGENT".equals(role)) {
+        data += ",ACTIVE";
+    }
+    
+    return data;
+}
 
 }
 

@@ -1,5 +1,6 @@
+package app;
 import java.util.Scanner;
-
+ 
 public class customer {
 
     public static void customerMenu(Scanner scanner, String username, String name) {
@@ -35,7 +36,7 @@ public class customer {
     
     private static void viewAvailableCars() {
         System.out.println("\n=== Available Cars ===");
-        FileUtils.printVehiclesByStatus("vehicles.txt", "available");
+        FileUtils.printVehiclesByStatus("app/vehicles.txt", "available");
     }
 
    

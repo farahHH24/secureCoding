@@ -1,3 +1,4 @@
+package app;
 import java.util.Scanner;
 
 public class admin {
@@ -42,50 +43,12 @@ public class admin {
 
     
    private static void addAgent(Scanner scanner) {
-    System.out.println("\n=== Add Rental Agent ===");
-
-    System.out.print("Agent username: ");
-    String username = scanner.nextLine().trim();
-
-    if (FileUtils.userExists(username)) {
-        System.out.println("User already exists.");
-        return;
+    System.out.println("\n--- Add Rental Agent ---");
+    String data = SecurityUtils.validateUserData(scanner, "AGENT");
+    if (data != null) {
+        FileUtils.appendLine("users.txt", data);
+        System.out.println("Agent added successfully!");
     }
-
-    System.out.print("Full name: ");
-    String name = scanner.nextLine().trim();
-
-    System.out.print("Driver License: ");
-    String driverLicense = scanner.nextLine().trim();
-
-    System.out.print("Contact: ");
-    String contact = scanner.nextLine().trim();
-
-    // Show policy
-    System.out.println(SecurityUtils.passwordPolicyDescription());
-
-    // Ask until strong
-    String password;
-    while (true) {
-        System.out.print("Choose a password: ");
-        password = scanner.nextLine();
-
-        if (SecurityUtils.isPasswordStrong(password)) {
-            break;
-        } else {
-            System.out.println("Weak password.");
-            System.out.println(SecurityUtils.passwordPolicyDescription());
-        }
-    }
-
-    String hashedPassword = SecurityUtils.hashPassword(password);
-
-    String data = username + "," + name + ",AGENT," +
-                  driverLicense + "," + contact + "," + hashedPassword + ",ACTIVE";
-
-    FileUtils.appendLine("users.txt", data);
-
-    System.out.println("Agent added successfully!");
 }
 
     
@@ -103,6 +66,7 @@ public class admin {
 
    
     private static void configurePasswordPolicy(Scanner scanner) {
+        try {
     System.out.println("\n=== Configure Password Policy ===");
 
     System.out.print("Minimum length: ");
@@ -124,6 +88,9 @@ public class admin {
 
     System.out.println("Password policy updated.");
     System.out.println(SecurityUtils.passwordPolicyDescription());
+    } catch (NumberFormatException e) {
+        System.out.println("Error: Please enter a valid number for the length.");
+    }
 }
 
 private static void configureLoginAttempts(Scanner scanner) {

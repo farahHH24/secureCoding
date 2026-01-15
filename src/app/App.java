@@ -1,16 +1,14 @@
-
+package app;
 import java.util.Scanner;
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 
 
 public class App {
 	
 	public static void main(String[] args) {
-		Scanner scanner = new Scanner(System.in);
+		try (Scanner scanner = new Scanner(System.in)) {
 		
 		while(true) {
 		System.out.println("/n   RentEase   ");
@@ -35,79 +33,21 @@ public class App {
 
     scanner.close();
 }
+    }
     
 private static void register(Scanner scanner) {
-    System.out.println("\n    Customer Registration    ");
-
-    System.out.print("Choose a username: ");
-    String username = scanner.nextLine().trim();
-
-    if (FileUtils.userExists(username)  ) {
-        System.out.println("Username already taken.");
-        return;
-    }
-
-    System.out.print("Full Name: ");
-    String name = scanner.nextLine().trim();
-
-    System.out.print("Driver License: ");
-    String driverLicense = scanner.nextLine().trim();
-
-    System.out.print("Contact Number: ");
-    String contact = scanner.nextLine().trim();
-    System.out.println(SecurityUtils.passwordPolicyDescription());
-    String password;
-    while (true) {
-    System.out.print("Choose a password: ");
-    password = scanner.nextLine();
-    if (SecurityUtils.isPasswordStrong(password)) {
-        break;
-    } else {
-        System.out.println("Weak password.");
-        System.out.println(SecurityUtils.passwordPolicyDescription());
+    System.out.println("\n--- Customer Registration ---");
+    String data = SecurityUtils.validateUserData(scanner, "CUSTOMER");
+    if (data != null) {
+        FileUtils.appendLine("app/users.txt", data);
+        System.out.println("Customer registered successfully!");
     }
 }
-    String hashedPassword = SecurityUtils.hashPassword(password);
 
 
-    String data = username + "," + name + ",CUSTOMER," +
-                  driverLicense + "," + contact + "," + hashedPassword;
-
-    FileUtils.appendLine("users.txt", data);
-
-    System.out.println("Customer registered successfully!");
-}
 
 
-private static void saveUsers(User user) {
-	try(BufferedWriter writer = new BufferedWriter(new FileWriter("users.txt", true))){
-	String line = user.getUsername() + "," +user.getName() + "," 
-				  + user.getRole() + "," + user.getPassword();
-	writer.write(line);
-	writer.newLine();
-	}catch(IOException e) {
-    System.out.println("Error saving user to file.");
-
-	}
-}		
-
-private static boolean userExists(String username) {
-	try (BufferedReader reader = new BufferedReader(new FileReader("users.txt"))) {
-        String line;
-
-        while ((line = reader.readLine()) != null) {
-            String[] parts = line.split(",");
-            if (parts.length >= 1 && parts[0].equals(username)) {
-                return true;
-            }
-        }
-
-    } catch (IOException e) { /////////########
-        // File does not exist yet → no users
-    }
-
-    return false;
-}
+  
 
 private static void login(Scanner scanner) {
     int maxAttempts = SecurityUtils.getMaxLoginAttempts();
@@ -125,11 +65,14 @@ for (int attempt = 1; attempt <= maxAttempts; attempt++) {
     String password = scanner.nextLine();
     String hashedInput = SecurityUtils.hashPassword(password);
 
-    try (BufferedReader reader = new BufferedReader(new FileReader("users.txt"))) {
+    try (BufferedReader reader = new BufferedReader(new FileReader("app/users.txt"))) {
         String line;
 
         while ((line = reader.readLine()) != null) {
             String[] parts = line.split(",");
+            if (parts.length < 6) {
+        continue; // Skip corrupted or incomplete lines
+    }
 
             if (parts.length >= 4) {
                 String fileUsername = parts[0];

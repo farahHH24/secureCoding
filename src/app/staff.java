@@ -1,3 +1,4 @@
+package app;
 import java.util.Scanner;
 
 public class staff {
@@ -29,7 +30,7 @@ public class staff {
    
     private static void viewMaintenanceVehicles() {
         System.out.println("\n=== Vehicles in Maintenance ===");
-        FileUtils.printVehiclesByStatus("vehicles.txt", "maintenance");
+        FileUtils.printVehiclesByStatus("app/vehicles.txt", "maintenance");
     }
 
     
@@ -47,7 +48,7 @@ public class staff {
             return;
         }
 
-        boolean ok = FileUtils.updateVehicleStatus("vehicles.txt", plate, newStatus);
+        boolean ok = FileUtils.updateVehicleStatus("app/vehicles.txt", plate, newStatus);
 
         if (ok) {
             System.out.println("Vehicle status updated successfully.");

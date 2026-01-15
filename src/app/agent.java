@@ -1,4 +1,4 @@
-
+package app;
 import java.util.Scanner;
 
 public class agent{
@@ -39,62 +39,45 @@ public class agent{
     }
 
    
-    public static void registerMaintenanceStaff(Scanner scanner) {
-        System.out.println("\n=== Register Maintenance Staff ===");
-
-        System.out.print("Enter username: ");
-        String username = scanner.nextLine().trim();
-
-        if (FileUtils.userExists(username)) {
-            System.out.println("Username already exists.");
-            return;
-        }
-
-        System.out.print("Full name: ");
-        String name = scanner.nextLine().trim();
-
-        System.out.print("Driver License: ");
-        String driverLicense = scanner.nextLine().trim();
-
-        System.out.print("Contact Number: ");
-        String contact = scanner.nextLine().trim();
-        String password;
-        while (true) {
-    System.out.print("Choose a password: ");
-    password = scanner.nextLine();
-
-    if (SecurityUtils.isPasswordStrong(password)) {
-        break;
-    } else {
-        System.out.println("Weak password.");
-        System.out.println(SecurityUtils.passwordPolicyDescription());
+   public static void registerMaintenanceStaff(Scanner scanner) {
+    System.out.println("\n--- Register Maintenance Staff ---");
+    String data = SecurityUtils.validateUserData(scanner, "STAFF");
+    if (data != null) {
+        FileUtils.appendLine("users.txt", data);
+        System.out.println("Staff registered successfully.");
     }
 }
-
-        // Secure  hashing
-        String hashedPassword = SecurityUtils.hashPassword(password);
-
-        String data = username + "," + name + ",STAFF," + driverLicense + "," + contact + "," + hashedPassword;
-        FileUtils.appendLine("users.txt", data);
-
-        System.out.println("Maintenance staff registered successfully.");
-    }
-
     
     public static void addVehicle(Scanner scanner) {
         System.out.println("\n=== Add New Vehicle ===");
 
         System.out.print("License Plate: ");
         String plate = scanner.nextLine().trim();
+        if (SecurityUtils.isEmpty(plate) || !SecurityUtils.isValidLength(plate, 3, 10)) {
+        System.out.println("Error: Invalid Plate. Must be between 3-10 characters.");
+        return;
+    }
 
         System.out.print("Model: ");
         String model = scanner.nextLine().trim();
+        if (SecurityUtils.isEmpty(model) || model.contains(",")) {
+        System.out.println("Error: Model cannot be empty or contain commas.");
+        return;
+    }
 
         System.out.print("Rental Price: ");
         String price = scanner.nextLine().trim();
+        if (!SecurityUtils.isNumeric(price)) {
+        System.out.println("Error: Price must be a whole number.");
+        return;
+    }
 
         System.out.print("Initial Status (available/rented/maintenance): ");
         String status = scanner.nextLine().trim();
+        if (!status.equals("available") && !status.equals("rented") && !status.equals("maintenance")) {
+        System.out.println("Error: Invalid status. Use available, rented, or maintenance.");
+        return;
+    }
 
         String data = plate + "," + model + "," + price + "," + status;
         FileUtils.appendLine("vehicles.txt", data);
@@ -105,7 +88,7 @@ public class agent{
    
     public static void viewVehicles() {
         System.out.println("\n=== All Vehicles ===");
-        FileUtils.readFile("vehicles.txt");
+        FileUtils.readFile("app/vehicles.txt");
     }
 
    
@@ -118,7 +101,7 @@ public class agent{
         System.out.print("New Status (available/rented/maintenance): ");
         String newStatus = scanner.nextLine().trim();
 
-        FileUtils.updateVehicleStatus("vehicles.txt", plate, newStatus);
+        FileUtils.updateVehicleStatus("app/vehicles.txt", plate, newStatus);
 
         System.out.println("Vehicle status updated.");
     }

@@ -1,0 +1,5 @@
+minLength=5
+requireUpper=false
+requireLower=false
+requireDigit=false
+requireSpecial=false
